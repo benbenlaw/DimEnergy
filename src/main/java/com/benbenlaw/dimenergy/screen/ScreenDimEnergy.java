@@ -3,14 +3,11 @@ package com.benbenlaw.dimenergy.screen;
 import com.benbenlaw.dimenergy.DimEnergy;
 import edivad.dimstorage.client.screen.pattern.FrequencyScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
-import java.util.List;
 
 public class ScreenDimEnergy extends FrequencyScreen<DimEnergyMenu> {
 
@@ -31,13 +28,13 @@ public class ScreenDimEnergy extends FrequencyScreen<DimEnergyMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
 
         int x = (width - imageWidth) / 2;
         int y = (height - imageHeight) / 2;
 
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, DIMENERGY_GUI,
+        guiGraphics.blit(GuiPipeline.TEXTURED, DIMENERGY_GUI,
                 x, y, 0, 0, imageWidth, imageHeight, 256, 256);
 
         int currentEnergy = Math.toIntExact(menu.owner.energyState.clientEnergy);
@@ -48,7 +45,7 @@ public class ScreenDimEnergy extends FrequencyScreen<DimEnergyMenu> {
         int topOffset = barHeight - filled;
 
         guiGraphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 ENERGY_BAR,
                 16, barHeight,
                 0, topOffset,
@@ -70,15 +67,8 @@ public class ScreenDimEnergy extends FrequencyScreen<DimEnergyMenu> {
    }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int xm, int ym) {
-        super.extractLabels(guiGraphics, xm, ym);
-
-
-    }
-
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractTooltip(graphics, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
         int x = (width - imageWidth) / 2;
         int y = (height - imageHeight) / 2;
@@ -89,18 +79,15 @@ public class ScreenDimEnergy extends FrequencyScreen<DimEnergyMenu> {
         int currentEnergy = Math.toIntExact(menu.owner.energyState.clientEnergy);
         int maxEnergy = menu.owner.getStorage().getCapacityAsInt();
 
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+
         if (mouseX >= barX && mouseX <= barX + 16 &&
                 mouseY >= barY && mouseY <= barY + 60) {
 
-            Component text = Component.literal(
+            graphics.setTooltipForNextFrame(Component.literal(
                     "Energy: " + currentEnergy + " / " + maxEnergy + " FE"
-            );
-
-            List<ClientTooltipComponent> components =
-                    List.of(ClientTooltipComponent.create(text.getVisualOrderText()));
-
-            graphics.tooltip(this.font, components, mouseX, mouseY,
-                    DefaultTooltipPositioner.INSTANCE, null);
+            ), mouseX, mouseY);
         }
     }
 }

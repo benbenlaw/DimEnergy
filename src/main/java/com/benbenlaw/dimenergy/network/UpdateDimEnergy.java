@@ -3,6 +3,7 @@ package com.benbenlaw.dimenergy.network;
 import com.benbenlaw.dimenergy.DimEnergy;
 import com.benbenlaw.dimenergy.block.entity.BlockEntityDimEnergy;
 import edivad.dimstorage.api.Frequency;
+import edivad.dimstorage.menu.ReopenMenuProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -32,7 +33,7 @@ public record UpdateDimEnergy(BlockPos pos, Frequency freq, boolean locked) impl
             tank.setFrequency(message.freq);
             tank.setLocked(message.locked);
             level.sendBlockUpdated(message.pos, tank.getBlockState(), tank.getBlockState(), 3);
-            player.openMenu(tank, (buf) -> buf.writeBlockPos(message.pos).writeBoolean(true));
+            player.openMenu(new ReopenMenuProvider(tank));
         });
     }
 

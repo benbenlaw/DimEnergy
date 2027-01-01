@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "dimenergy:dimensional_energy"
+        "recipes": "dimenergy:dimensional_energy"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

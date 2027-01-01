@@ -6,7 +6,6 @@ import com.benbenlaw.dimenergy.block.DimEnergyCapabilities;
 import com.benbenlaw.dimenergy.block.entity.BlockEntityDimEnergy;
 import com.benbenlaw.dimenergy.network.DimEnergyNetworking;
 import com.benbenlaw.dimenergy.screen.DimEnergyMenu;
-import com.benbenlaw.dimenergy.screen.ScreenDimEnergy;
 import com.benbenlaw.dimenergy.util.DimEnergyPlugin;
 import edivad.dimstorage.DimStorage;
 import edivad.dimstorage.blockentity.BlockEntityDimChest;
@@ -19,24 +18,19 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.network.IContainerFactory;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -60,12 +54,17 @@ public class DimEnergy {
     public static final DeferredBlock<DimEnergyBlock> DIMENERGY;
     public static final DeferredItem<BlockItem> DIMENERGY_ITEM;
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BlockEntityDimEnergy>> DIMENERGY_TILE;
-    public static final DeferredHolder DIMENERGY_MENU;
+    public static final DeferredHolder<MenuType<?>, MenuType<DimEnergyMenu>> DIMENERGY_MENU;
 
     public DimEnergy(final IEventBus eventBus, final ModContainer modContainer) {
 
-        if (RiftCompat.isLoaded()) {
-            RiftCompat.init(eventBus);
+        // RIFTS DISABLED
+        // if (RiftCompat.isLoaded()) {
+        //     RiftCompat.init(eventBus);
+        // }
+
+        if (FMLEnvironment.getDist().isClient()) {
+            DimEnergyScreens.register(eventBus);
         }
 
         BLOCKS.register(eventBus);
@@ -89,31 +88,19 @@ public class DimEnergy {
         DIMENERGY_TILE = BLOCK_ENTITY.register("dimensional_energy", () -> new BlockEntityType(BlockEntityDimEnergy::new, DIMENERGY.get()));
 
 
-        DIMENERGY_MENU = MENU.register("dimensional_energy", () -> new MenuType((IContainerFactory)(id, inventory, buf) -> {
+        DIMENERGY_MENU = MENU.register("dimensional_energy", () -> IMenuTypeExtension.create((id, inventory, buf) -> {
             BlockPos pos = buf.readBlockPos();
             BlockEntity blockEntity = inventory.player.level().getBlockEntity(pos);
             boolean isOpen = buf.readBoolean();
             if (blockEntity instanceof BlockEntityDimEnergy chest) {
-                return new DimEnergyMenu(id, inventory.player.getInventory(), chest, isOpen);
+                return new DimEnergyMenu(id, inventory, chest, isOpen);
             } else {
                 DimStorage.LOGGER.error("Wrong type of block entity (expected BlockEntityDimEnergy)!");
                 return null;
             }
-        }, FeatureFlags.DEFAULT_FLAGS));
+        }));
     }
 
-    @EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
-    public static class ClientModEvents {
-        @SubscribeEvent
-        public static void registerScreens(RegisterMenuScreensEvent event) {
-            event.register((MenuType) DIMENERGY_MENU.get(), ScreenDimEnergy::new);
-            if (RiftCompat.isLoaded()) {
-                RiftCompat.registerScreens(event);
-            }
-
-
-        }
-    }
     public void registerCapabilities(RegisterCapabilitiesEvent event) {
         DimEnergyCapabilities.registerCapabilities(event);
     }
@@ -138,7 +125,8 @@ public class DimEnergy {
 
     /** True for the energy cells (and the Rift cell when Rifts is installed), which export instead of "lock". */
     public static boolean isEnergyCell(BlockEntityFrequencyOwner owner) {
-        return owner instanceof BlockEntityDimEnergy || (RiftCompat.isLoaded() && RiftCompat.isRiftCell(owner));
+        // RIFTS DISABLED: || (RiftCompat.isLoaded() && RiftCompat.isRiftCell(owner))
+        return owner instanceof BlockEntityDimEnergy;
     }
 
     public static Identifier identifier(String path) {

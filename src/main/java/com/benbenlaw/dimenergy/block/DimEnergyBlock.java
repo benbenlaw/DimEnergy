@@ -15,7 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
 
 public class DimEnergyBlock extends DimBlockBase {
     public DimEnergyBlock(BlockBehaviour.Properties properties) {
-        super(properties.mapColor(MapColor.METAL).sound(SoundType.METAL).requiresCorrectToolForDrops().strength(3.5F).noOcclusion());
+        super(properties.mapColor(MapColor.METAL).sound(BlockSoundSets.METAL).requiresCorrectToolForDrops().strength(3.5F).noOcclusion());
     }
 
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

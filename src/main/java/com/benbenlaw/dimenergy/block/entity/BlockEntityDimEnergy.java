@@ -10,7 +10,7 @@ import edivad.dimstorage.manager.DimStorageManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
@@ -145,7 +145,7 @@ public class BlockEntityDimEnergy extends BlockEntityFrequencyOwner {
     public InteractionResult useItemOn(ServerPlayer player, Level level, BlockPos pos, InteractionHand hand) {
         if (this.canAccess(player)) {
             syncToClient(player);
-            player.openMenu(this, buf -> buf.writeBlockPos(this.getBlockPos()).writeBoolean(false));
+            player.openMenu(this);
         } else {
             player.sendSystemMessage(Component.literal("Access Denied!").withStyle(ChatFormatting.RED));
         }
@@ -192,7 +192,7 @@ public class BlockEntityDimEnergy extends BlockEntityFrequencyOwner {
         this.setLocked(input.getBooleanOr("locked", false));
     }
 
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return super.getUpdateTag(registries);
     }
 

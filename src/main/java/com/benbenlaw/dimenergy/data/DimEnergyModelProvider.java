@@ -3,7 +3,6 @@ package com.benbenlaw.dimenergy.data;
 import java.util.stream.Stream;
 
 import com.benbenlaw.dimenergy.DimEnergy;
-import com.benbenlaw.dimenergy.RiftCompat;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
@@ -19,13 +18,14 @@ import net.minecraft.world.level.block.Block;
 public class DimEnergyModelProvider extends ModelProvider {
 
   public DimEnergyModelProvider(PackOutput output) {
-    super(output, DimEnergy.MOD_ID);
+    super(output);
   }
 
   @Override
   protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
     createDimEnergy(blockModels, DimEnergy.DIMENERGY.get());
-    createDimEnergy(blockModels, RiftCompat.DIMRIFTENERGY.get());
+    // RIFTS DISABLED
+    // createDimEnergy(blockModels, RiftCompat.DIMRIFTENERGY.get());
   }
 
   private void createDimEnergy(BlockModelGenerators blockModels, Block block) {

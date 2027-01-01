@@ -3,7 +3,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.140'
+    id 'net.neoforged.moddev' version '2.0.152'
     id 'net.darkhax.curseforgegradle' version '1.1.24'
     id "com.modrinth.minotaur" version "2.+"
 }
@@ -71,27 +71,18 @@ neoForge {
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
+// RIFTS DISABLED: BBL Rifts support is not compiled for now. To restore it, remove this line,
+// add the Rifts dependency back and uncomment the other "RIFTS DISABLED" blocks.
+sourceSets.main.java { exclude '**/*Rift*.java' }
 
 dependencies {
 
     //JEI
     implementation("mezz.jei:jei-${jei_mc_version}-neoforge:${jei_version}")
     //DimStorage
-    implementation("curse.maven:dimstorage-353882:7926912")
+    implementation("curse.maven:dimstorage-353882:10620874")
     //edivadlib
-    implementation("curse.maven:edivadlib-638508:7922402")
-    //Pipez
-    implementation("curse.maven:pipez-443900:7859957")
-    //Ender IO
-    runtimeOnly("curse.maven:ender-io-64578:8192909")
-    //Flopper
-    runtimeOnly("curse.maven:flopper-290404:8469554")
-    //Cyclops Core
-    runtimeOnly("curse.maven:cyclopscore-232758:8527468")
-    //Rifts
-    implementation("curse.maven:bbl-rifts-1721086:9079632")
-    //BBL Core (required by Rifts)
-    runtimeOnly("curse.maven:bbl-core-1135181:8893880")
+    implementation("curse.maven:edivadlib-638508:10620603")
 
 }
 

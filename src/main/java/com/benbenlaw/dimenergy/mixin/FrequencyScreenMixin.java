@@ -2,7 +2,6 @@ package com.benbenlaw.dimenergy.mixin;
 
 import com.benbenlaw.dimenergy.DimEnergy;
 import com.benbenlaw.dimenergy.block.entity.BlockEntityDimEnergy;
-import com.benbenlaw.dimenergy.RiftCompat;
 import com.benbenlaw.dimenergy.network.UpdateDimEnergy;
 import edivad.dimstorage.blockentity.BlockEntityFrequencyOwner;
 import edivad.dimstorage.client.screen.pattern.FrequencyScreen;
@@ -44,8 +43,10 @@ public abstract class FrequencyScreenMixin {
     private void dimenergy$sendEnergyPacket(CallbackInfo ci) {
         if (this.blockEntityFrequencyOwner instanceof BlockEntityDimEnergy energy) {
             ClientPacketDistributor.sendToServer(new UpdateDimEnergy(energy));
-        } else if (RiftCompat.isLoaded()) {
-            RiftCompat.sendUpdateIfRift(this.blockEntityFrequencyOwner);
         }
+        // RIFTS DISABLED
+        // else if (RiftCompat.isLoaded()) {
+        //     RiftCompat.sendUpdateIfRift(this.blockEntityFrequencyOwner);
+        // }
     }
 }

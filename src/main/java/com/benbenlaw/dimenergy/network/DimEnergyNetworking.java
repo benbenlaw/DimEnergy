@@ -1,7 +1,6 @@
 package com.benbenlaw.dimenergy.network;
 
 import com.benbenlaw.dimenergy.DimEnergy;
-import com.benbenlaw.dimenergy.RiftCompat;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
@@ -15,8 +14,9 @@ public class DimEnergyNetworking {
 
         registrar.playToClient(SyncDimEnergy.TYPE, SyncDimEnergy.STREAM_CODEC, SyncDimEnergy::handle);
 
-        if (RiftCompat.isLoaded()) {
-            RiftCompat.registerNetworking(registrar);
-        }
+        // RIFTS DISABLED
+        // if (RiftCompat.isLoaded()) {
+        //     RiftCompat.registerNetworking(registrar);
+        // }
     }
 }
