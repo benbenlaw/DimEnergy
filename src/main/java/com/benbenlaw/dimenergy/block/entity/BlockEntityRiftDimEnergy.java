@@ -90,30 +90,16 @@ public class BlockEntityRiftDimEnergy extends BlockEntityFrequencyOwner {
 
             if (targetHandler == null) continue;
 
+            // Only ask the target to insert: conduits are pass-through and report no amount or capacity
             try (Transaction tx = Transaction.open(null)) {
 
-                long before = targetHandler.getAmountAsLong();
+                int available = (int) storage.getAmountAsLong();
+                if (available <= 0) return;
 
-                long available = storage.getAmountAsLong();
-                if (available <= 0) continue;
+                int accepted = targetHandler.insert(available, tx);
+                if (accepted <= 0) continue;
 
-                long space = targetHandler.getCapacityAsLong() - before;
-                if (space <= 0) continue;
-
-                int maxMove = (int) Math.min(available, space);
-
-                int simulated = targetHandler.insert(maxMove, tx);
-                if (simulated <= 0) continue;
-
-                long after = targetHandler.getAmountAsLong();
-
-                if (after == before) continue;
-
-                int actualAccepted = (int) Math.min(simulated, after - before);
-                if (actualAccepted <= 0) continue;
-
-                int extracted = storage.extract(actualAccepted, tx);
-                if (extracted != actualAccepted) continue;
+                if (storage.extract(accepted, tx) != accepted) continue;
 
                 tx.commit();
             }
