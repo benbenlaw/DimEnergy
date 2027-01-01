@@ -6,11 +6,30 @@ import edivad.dimstorage.manager.DimStorageManager;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 public class DimEnergyStorage extends AbstractDimStorage implements EnergyHandler {
 
     private int energy;
+
+    // Rolls the energy back if the transaction that changed it is aborted (e.g. a cable simulating a transfer)
+    private final SnapshotJournal<Integer> journal = new SnapshotJournal<>() {
+        @Override
+        protected Integer createSnapshot() {
+            return energy;
+        }
+
+        @Override
+        protected void revertToSnapshot(Integer snapshot) {
+            energy = snapshot;
+        }
+
+        @Override
+        protected void onRootCommit(Integer originalState) {
+            setDirty();
+        }
+    };
 
     public DimEnergyStorage(DimStorageManager manager, Frequency freq) {
         super(manager, freq);
@@ -54,8 +73,8 @@ public class DimEnergyStorage extends AbstractDimStorage implements EnergyHandle
         int accepted = Math.min(amount, space);
 
         if (accepted > 0) {
+            this.journal.updateSnapshots(transaction);
             this.energy += accepted;
-            this.setDirty();
         }
 
         return accepted;
@@ -67,8 +86,8 @@ public class DimEnergyStorage extends AbstractDimStorage implements EnergyHandle
 
         if (extracted <= 0) return 0;
 
+        this.journal.updateSnapshots(transaction);
         this.energy -= extracted;
-        this.setDirty();
 
         return extracted;
     }
